@@ -128,16 +128,138 @@
             color: #667eea;
         }
         @media (max-width: 1024px) {
-            .plots-container {
-                grid-template-columns: 1fr;
-            }
+            .plots-container { grid-template-columns: 1fr; }
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .page-btn {
+            padding: 10px 28px;
+            border-radius: 30px;
+            border: 2px solid rgba(255,255,255,0.6);
+            background: transparent;
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .page-btn.active { background: white; color: #667eea; border-color: white; }
+        .page-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .pr-intro {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .pr-card {
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid;
+        }
+        .pr-card.recall { background: #f0f4ff; border-color: #667eea; }
+        .pr-card.precision { background: #f0fdf9; border-color: #40b0a6; }
+        .pr-card h3 { margin: 0 0 8px 0; font-size: 1.15em; }
+        .pr-card.recall h3 { color: #667eea; }
+        .pr-card.precision h3 { color: #40b0a6; }
+        .pr-card .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1.05em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .pr-card.recall .formula { color: #667eea; }
+        .pr-card.precision .formula { color: #40b0a6; }
+        .pr-card p { margin: 6px 0 0; font-size: 0.9em; color: #555; }
+
+        .cm-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+            align-items: start;
+        }
+        .cm-wrapper {
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+        }
+        .cm-wrapper h3 {
+            margin: 0 0 14px;
+            color: #667eea;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        .confusion-matrix {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px;
+            font-size: 0.88em;
+            text-align: center;
+        }
+        .confusion-matrix th { padding: 6px; font-weight: 600; color: #555; }
+        .confusion-matrix td {
+            padding: 14px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.05em;
+            transition: background 0.25s, color 0.25s;
+        }
+        .cm-tp { background: #d4edda; color: #1a6630; }
+        .cm-tn { background: #d4edda; color: #1a6630; }
+        .cm-fp { background: #fde8e8; color: #9b1c1c; }
+        .cm-fn { background: #fde8e8; color: #9b1c1c; }
+        .cm-label { color: #888; font-size: 0.75em; display: block; font-weight: normal; margin-top: 3px; }
+
+        .pr-metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .pr-metric-card {
+            background: rgba(255,255,255,0.2);
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .pr-metric-label { font-size: 0.85em; opacity: 0.9; margin-bottom: 4px; }
+        .pr-metric-value { font-size: 1.4em; font-weight: bold; }
+
+        .tradeoff-note {
+            background: #fff8e1;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 5px;
+            font-size: 0.92em;
+            color: #555;
+            margin-top: 18px;
+        }
+        .tradeoff-note strong { color: #b45309; }
+
+        @media (max-width: 1024px) {
+            .pr-intro, .cm-section { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
     <h1>Interactive ROC Curve Explanation</h1>
     <p class="subtitle">Understand how classification threshold affects True Positive Rate and False Positive Rate</p>
-    
+
+    <div class="page-nav">
+        <button class="page-btn active" onclick="showPage(1, this)">&#128200; Page 1 &mdash; ROC Curve</button>
+        <button class="page-btn" onclick="showPage(2, this)">&#127919; Page 2 &mdash; Precision &amp; Recall</button>
+    </div>
+
+    <div class="page active" id="page1">
     <div class="main-container">
         <div class="control-panel">
             <div class="threshold-control">
@@ -422,5 +544,206 @@
         // Initialize
         updatePlots();
     </script>
+
+    </div><!-- end page1 -->
+
+    <!-- ═══════════════════════════════════════════════════════ PAGE 2 ══ -->
+    <div class="page" id="page2">
+    <div class="main-container">
+
+        <!-- shared control panel reuses the same slider via JS -->
+        <div class="control-panel">
+            <div class="threshold-control">
+                <label>Classification Threshold:</label>
+                <input type="range" id="threshold-slider-p2" min="-4" max="4" step="0.1" value="0">
+                <span class="threshold-value" id="threshold-value-p2">0.0</span>
+            </div>
+            <div class="pr-metrics-grid">
+                <div class="pr-metric-card">
+                    <div class="pr-metric-label">Recall (TPR)</div>
+                    <div class="pr-metric-value" id="recall-display">—</div>
+                </div>
+                <div class="pr-metric-card">
+                    <div class="pr-metric-label">Precision</div>
+                    <div class="pr-metric-value" id="pr-precision-display">—</div>
+                </div>
+                <div class="pr-metric-card">
+                    <div class="pr-metric-label">F1 Score</div>
+                    <div class="pr-metric-value" id="f1-display">—</div>
+                </div>
+                <div class="pr-metric-card">
+                    <div class="pr-metric-label">Specificity (TNR)</div>
+                    <div class="pr-metric-value" id="spec-display">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Concept cards -->
+        <div class="pr-intro">
+            <div class="pr-card recall">
+                <h3>Recall &nbsp;=&nbsp; Sensitivity &nbsp;=&nbsp; TPR</h3>
+                <div class="formula">TP / (TP + FN)</div>
+                <p>Of all <strong>actual positives</strong>, how many did the model catch?<br>
+                Moving the threshold <em>left</em> increases recall — but also increases false alarms.</p>
+                <p style="margin-top:10px;font-size:0.85em;color:#667eea;font-weight:600;">
+                    Use when: missing a case is dangerous (e.g. cancer screening)
+                </p>
+            </div>
+            <div class="pr-card precision">
+                <h3>Precision &nbsp;=&nbsp; Positive Predictive Value</h3>
+                <div class="formula">TP / (TP + FP)</div>
+                <p>Of all cases the model <strong>called positive</strong>, how many truly were?<br>
+                Moving the threshold <em>right</em> increases precision — but misses more positives.</p>
+                <p style="margin-top:10px;font-size:0.85em;color:#40b0a6;font-weight:600;">
+                    Use when: false alarms are costly (e.g. spam filter, legal decisions)
+                </p>
+            </div>
+        </div>
+
+        <!-- Confusion matrix + PR curve side by side -->
+        <div class="cm-section">
+            <div class="cm-wrapper">
+                <h3>Live Confusion Matrix</h3>
+                <table class="confusion-matrix">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th style="color:#1a6630">Predicted Positive</th>
+                            <th style="color:#9b1c1c">Predicted Negative</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th style="text-align:right;padding-right:8px;color:#1a6630">Actual Positive</th>
+                            <td class="cm-tp" id="cm-tp">—<span class="cm-label">True Positive</span></td>
+                            <td class="cm-fn" id="cm-fn">—<span class="cm-label">False Negative</span></td>
+                        </tr>
+                        <tr>
+                            <th style="text-align:right;padding-right:8px;color:#9b1c1c">Actual Negative</th>
+                            <td class="cm-fp" id="cm-fp">—<span class="cm-label">False Positive</span></td>
+                            <td class="cm-tn" id="cm-tn">—<span class="cm-label">True Negative</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="tradeoff-note" style="margin-top:14px">
+                    <strong>Precision–Recall trade-off:</strong> Moving the threshold left catches more positives 
+                    (↑ Recall, ↓ Precision). Moving it right reduces false alarms (↑ Precision, ↓ Recall). 
+                    <strong>F1</strong> is the harmonic mean — it falls when either one drops sharply.
+                </div>
+            </div>
+
+            <div class="cm-wrapper">
+                <h3>Precision–Recall Curve</h3>
+                <div id="pr-curve-plot" style="height:340px"></div>
+            </div>
+        </div>
+
+        <div class="explanation">
+            <h3>How to Read This Page</h3>
+            <p>The <strong>confusion matrix</strong> shows how 1000 hypothetical patients are split across the four outcomes as you move the threshold. The cells update in real time.</p>
+            <ul>
+                <li><strong>Green cells</strong> (TP, TN): correct decisions</li>
+                <li><strong>Red cells</strong> (FP, FN): errors — but different kinds with different costs</li>
+            </ul>
+            <p>The <strong>Precision–Recall curve</strong> traces the trade-off across all thresholds. The red dot is your current threshold. A perfect model reaches the top-right corner (Precision = 1, Recall = 1).</p>
+        </div>
+
+    </div>
+    </div><!-- end page2 -->
+
+    <script>
+        // ── Page switcher ──────────────────────────────────────────────────────
+        function showPage(n, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page' + n).classList.add('active');
+            btn.classList.add('active');
+            if (n === 2) updatePRPage();
+        }
+
+        // ── Page 2 maths ───────────────────────────────────────────────────────
+        const N_SAMPLES = 1000; // hypothetical cohort
+
+        function updatePRPage() {
+            const slider = document.getElementById('threshold-slider-p2');
+            const threshold = parseFloat(slider.value);
+            document.getElementById('threshold-value-p2').textContent = threshold.toFixed(1);
+
+            const tpr   = 1 - normalCDF(threshold, posMean, posStd);
+            const fpr   = 1 - normalCDF(threshold, negMean, negStd);
+            const fnr   = 1 - tpr;
+            const tnr   = 1 - fpr;
+
+            // Assume equal class prevalence (500 pos, 500 neg out of 1000)
+            const nPos = N_SAMPLES / 2, nNeg = N_SAMPLES / 2;
+            const TP = Math.round(tpr * nPos);
+            const FN = Math.round(fnr * nPos);
+            const FP = Math.round(fpr * nNeg);
+            const TN = Math.round(tnr * nNeg);
+
+            const precision = TP / (TP + FP) || 0;
+            const recall    = tpr;
+            const f1        = (precision + recall > 0)
+                ? 2 * precision * recall / (precision + recall) : 0;
+
+            document.getElementById('recall-display').textContent     = recall.toFixed(3);
+            document.getElementById('pr-precision-display').textContent = precision.toFixed(3);
+            document.getElementById('f1-display').textContent          = f1.toFixed(3);
+            document.getElementById('spec-display').textContent        = tnr.toFixed(3);
+
+            // Confusion matrix cells
+            document.getElementById('cm-tp').innerHTML = TP   + '<span class="cm-label">True Positive</span>';
+            document.getElementById('cm-fn').innerHTML = FN   + '<span class="cm-label">False Negative</span>';
+            document.getElementById('cm-fp').innerHTML = FP   + '<span class="cm-label">False Positive</span>';
+            document.getElementById('cm-tn').innerHTML = TN   + '<span class="cm-label">True Negative</span>';
+
+            updatePRCurve(recall, precision);
+        }
+
+        function updatePRCurve(currentRecall, currentPrecision) {
+            const recallVals = [], precisionVals = [];
+            for (let t = 4; t >= -4; t -= 0.05) {
+                const tpr = 1 - normalCDF(t, posMean, posStd);
+                const fpr = 1 - normalCDF(t, negMean, negStd);
+                const p   = tpr / (tpr + fpr) || 0;
+                recallVals.push(tpr);
+                precisionVals.push(p);
+            }
+
+            const prTrace = {
+                x: recallVals, y: precisionVals,
+                name: 'PR Curve', type: 'scatter', mode: 'lines',
+                line: { color: 'rgb(102, 126, 234)', width: 3 },
+                hovertemplate: 'Recall: %{x:.3f}<br>Precision: %{y:.3f}<extra></extra>'
+            };
+            const currentDot = {
+                x: [currentRecall], y: [currentPrecision],
+                name: 'Current Threshold', type: 'scatter', mode: 'markers',
+                marker: { color: 'red', size: 14, line: { color: 'darkred', width: 2 } },
+                hovertemplate: 'Recall: %{x:.3f}<br>Precision: %{y:.3f}<extra></extra>'
+            };
+            const layout = {
+                xaxis: { title: 'Recall', range: [0, 1], gridcolor: '#e0e0e0' },
+                yaxis: { title: 'Precision', range: [0, 1], gridcolor: '#e0e0e0' },
+                showlegend: false,
+                margin: { l: 50, r: 20, t: 20, b: 50 },
+                plot_bgcolor: 'white',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                annotations: [{
+                    x: 0.15, y: 0.08,
+                    text: 'Top-right = ideal',
+                    showarrow: false,
+                    font: { size: 12, color: '#aaa' }
+                }]
+            };
+            Plotly.newPlot('pr-curve-plot', [prTrace, currentDot], layout, { responsive: true });
+        }
+
+        document.getElementById('threshold-slider-p2').addEventListener('input', updatePRPage);
+
+        // initialise page2 values on load so metrics aren't blank if user lands there
+        updatePRPage();
+    </script>
+
 </body>
 </html>
