@@ -1,0 +1,552 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#wrap { font-family: var(--font-sans); padding: 4px 0; }
+
+#header {
+  background: #FF4713;
+  border-radius: 12px 12px 0 0;
+  padding: 18px 24px 22px;
+  position: relative; overflow: hidden;
+}
+#header::after {
+  content:''; position:absolute; bottom:-14px; left:0; right:0;
+  height:28px; background:var(--color-background-primary);
+  border-radius: 50% 50% 0 0 / 100%;
+}
+.eyebrow { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:rgba(255,255,255,.65); margin-bottom:5px; }
+.htitle { font-size:20px; font-weight:500; color:#fff; line-height:1.3; }
+.badge { display:inline-block; background:rgba(255,255,255,.2); color:#fff; font-size:11px; padding:2px 10px; border-radius:20px; margin-top:8px; }
+
+#body { padding: 24px; display:flex; flex-direction:column; gap:18px; }
+
+#viz-wrap {
+  background: #0f0f14;
+  border-radius: 10px;
+  padding: 0;
+  position: relative;
+  height: 380px;
+  overflow: hidden;
+}
+#c7 { width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+
+#legend {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+  display:flex; gap:16px; background:rgba(15,15,20,.75);
+  border-radius:20px; padding:6px 16px;
+}
+.leg-item { display:flex; align-items:center; gap:5px; font-size:11px; }
+.leg-dot { width:10px; height:10px; border-radius:50%; }
+
+.reveal-bar {
+  height:4px; border-radius:2px;
+  background: var(--color-border-tertiary);
+  overflow:hidden; margin-bottom:2px;
+}
+.reveal-fill { height:100%; border-radius:2px; background:#FF4713; width:0%; transition:width .4s; }
+
+.questions { display:flex; flex-direction:column; gap:10px; }
+.q-card {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 10px; padding: 12px 16px;
+  display:flex; align-items:flex-start; gap:12px;
+  cursor:pointer; transition: border-color .2s;
+}
+.q-card:hover { border-color: #FF4713; }
+.q-card.answered { border-color:#FF4713; background:#fff8f6; }
+.q-num {
+  width:24px; height:24px; border-radius:50%;
+  background:#FF4713; color:#fff;
+  font-size:11px; font-weight:500;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px;
+}
+.q-text { font-size:13px; color:var(--color-text-primary); line-height:1.5; }
+.q-answer { font-size:12px; color:#FF4713; margin-top:6px; display:none; font-style:italic; }
+.q-card.answered .q-answer { display:block; }
+
+.reveal-section {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius:10px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px;
+}
+.reveal-icon { font-size:28px; color:var(--color-text-secondary); flex-shrink:0; }
+.reveal-text { font-size:13px; color:var(--color-text-secondary); line-height:1.6; }
+.reveal-text strong { font-weight:500; color:var(--color-text-primary); }
+
+#story-box {
+  font-size:13px; line-height:1.6; color:var(--color-text-secondary);
+  background:#fff8f6; border:0.5px solid var(--color-border-tertiary);
+  border-radius:10px; padding:12px 16px;
+}
+#story-box strong { color:#FF4713; font-weight:600; }
+
+#rotate-hint {
+  font-size:11.5px; color:var(--color-text-secondary);
+  text-align:center; padding:2px 0;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.zoom-btn {
+  width:22px; height:22px; border-radius:6px; line-height:1;
+  background:var(--color-background-primary); color:var(--color-text-secondary);
+  border:1px solid var(--color-border-tertiary);
+  font-size:14px; font-weight:600; cursor:pointer; transition: all .15s;
+}
+.zoom-btn:hover { border-color:#FF4713; color:#FF4713; }
+
+#knn-demo-wrap { display:flex; align-items:center; gap:10px; }
+#knn-demo-wrap label { font-size:12px; color:var(--color-text-secondary); white-space:nowrap; }
+#knn-demo-wrap input { flex:1; }
+#k-out { font-size:12px; font-weight:500; color:#FF4713; min-width:14px; }
+
+#pos-wrap { display:flex; align-items:center; gap:10px; }
+#pos-wrap label { font-size:12px; color:var(--color-text-secondary); white-space:nowrap; }
+#pos-wrap input { flex:1; }
+
+#demo-controls-wrap { display:flex; gap:8px; }
+.demo-ctl-btn {
+  flex:1; background:var(--color-background-primary); color:var(--color-text-secondary);
+  border:1px solid var(--color-border-tertiary); border-radius:8px;
+  font-size:12px; font-weight:500; padding:8px 14px; cursor:pointer;
+  white-space:nowrap; transition: all .15s; flex-shrink:0;
+}
+.demo-ctl-btn:hover { border-color:#FF4713; }
+.demo-ctl-btn.active { background:#FF4713; color:#fff; border-color:#FF4713; }
+#stop-btn.active { background:var(--color-text-secondary); border-color:var(--color-text-secondary); }
+
+#mystery-wrap { display:flex; align-items:center; gap:8px; }
+#mystery-wrap label { font-size:12px; color:var(--color-text-secondary); white-space:nowrap; }
+.mystery-btn {
+  width:32px; height:32px; border-radius:50%;
+  background:var(--color-background-primary); color:var(--color-text-secondary);
+  border:1.5px dashed var(--color-border-tertiary);
+  font-size:13px; font-weight:600; cursor:pointer; transition: all .15s;
+  flex-shrink:0;
+}
+.mystery-btn:hover { border-color:#FF4713; }
+.mystery-btn.active { background:#fff; color:#FF4713; border-color:#FF4713; border-style:solid; }
+
+#vote-status {
+  font-size:12.5px; color:var(--color-text-secondary); line-height:1.5;
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius:10px; padding:10px 14px;
+}
+#vote-status strong { color:var(--color-text-primary); font-weight:500; }
+#vote-status .winner { color:#FF4713; font-weight:600; }
+</style>
+
+<div id="wrap">
+
+<div id="header">
+  <div class="htitle">Three colored clouds are floating in 3D space.<br>What do you think is happening?</div>
+  <span class="badge">Explore before we meet</span>
+</div>
+
+<div id="body">
+
+  <div id="story-box">
+    🕵️ A mystery point landed in space, lost among three tribes of colored dots. It doesn't know which tribe it belongs to — but its neighbors do. Hit <strong>Start demo</strong> and watch it wander, asking nearby dots to vote on its identity. Or tap <strong>1 / 2 / 3</strong> to drop it in a fixed spot and see the vote settle.
+  </div>
+
+  <div id="viz-wrap">
+    <canvas id="c7"></canvas>
+    <div id="legend">
+      <div class="leg-item">
+        <div class="leg-dot" style="background:#FF4713"></div>
+        <span style="color:rgba(255,255,255,.8)">Group A</span>
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background:#378ADD"></div>
+        <span style="color:rgba(255,255,255,.8)">Group B</span>
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background:#1D9E75"></div>
+        <span style="color:rgba(255,255,255,.8)">Group C</span>
+      </div>
+      <div class="leg-item">
+        <div class="leg-dot" style="background:#fff; border:2px dashed #aaa;"></div>
+        <span style="color:rgba(255,255,255,.8)">Mystery</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-hint">🖱️ Drag to rotate · scroll or pinch to zoom <button id="zoom-out-btn" class="zoom-btn" onclick="zoomBy(0.85)">−</button><button id="zoom-in-btn" class="zoom-btn" onclick="zoomBy(1.18)">+</button></div>
+
+  <div id="knn-demo-wrap">
+    <label>K (neighbors)</label>
+    <input type="range" min="1" max="9" value="5" step="2" id="k-sl" oninput="document.getElementById('k-out').textContent=this.value">
+    <span id="k-out">5</span>
+  </div>
+
+  <div id="pos-wrap">
+    <label>Move mystery point</label>
+    <input type="range" min="0" max="1000" value="0" id="pos-sl" oninput="scrubMystery(this.value)">
+  </div>
+
+  <div id="demo-controls-wrap">
+    <button id="start-btn" class="demo-ctl-btn active" onclick="startDemo()">▶ Start demo</button>
+    <button id="stop-btn" class="demo-ctl-btn" onclick="stopDemo()">■ Stop demo</button>
+  </div>
+
+  <div id="mystery-wrap">
+    <label>Mystery point</label>
+    <button class="mystery-btn active" id="mbtn-0" onclick="selectMystery(0)">1</button>
+    <button class="mystery-btn" id="mbtn-1" onclick="selectMystery(1)">2</button>
+    <button class="mystery-btn" id="mbtn-2" onclick="selectMystery(2)">3</button>
+  </div>
+
+  <div id="vote-status">Click <strong>"Start demo"</strong> to watch the mystery point move and see KNN vote on its class, live. Or pick a fixed mystery point above.</div>
+
+  <div class="questions">
+
+    <div class="q-card" id="q1" onclick="toggleQ('q1')">
+      <div class="q-num">1</div>
+      <div>
+        <div class="q-text">The three colored clouds are separated in space. What might the colors represent in a real dataset?</div>
+        <div class="q-answer">They could be classes — like "spam / not spam", "healthy / sick", or "will buy / won't buy". Each dot is a data point, each color is its label.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q2" onclick="toggleQ('q2')">
+      <div class="q-num">2</div>
+      <div>
+        <div class="q-text">The white dashed dot has no color yet. What information would you need to decide which group it belongs to?</div>
+        <div class="q-answer">You'd look at which colored points are closest to it — that's exactly what KNN does. The "K nearest neighbors" vote on its label.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q3" onclick="toggleQ('q3')">
+      <div class="q-num">3</div>
+      <div>
+        <div class="q-text">Each axis is a feature (like age, income, frequency). Why does adding a third axis — going from 2D to 3D — matter?</div>
+        <div class="q-answer">More axes = more information to separate groups. Two points that look close in 2D might be far apart once you add the third dimension.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q4" onclick="toggleQ('q4')">
+      <div class="q-num">4</div>
+      <div>
+        <div class="q-text">If all three groups overlapped completely in the visualization, what would that tell you about the features chosen?</div>
+        <div class="q-answer">That those features don't help separate the classes — they carry no useful signal. You'd need to engineer better features or add more axes.</div>
+      </div>
+    </div>
+
+  </div>
+
+
+
+</div>
+</div>
+
+<script>
+function toggleQ(id) {
+  var el = document.getElementById(id);
+  el.classList.toggle('answered');
+}
+
+var pts = [];
+var colors = ['#FF4713','#378ADD','#1D9E75'];
+var centers = [[-0.35,-0.2,-0.1],[0.3,0.25,0.1],[-0.1,-0.3,0.4]];
+for (var g=0; g<3; g++) {
+  for (var i=0; i<28; i++) {
+    var cx=centers[g][0], cy=centers[g][1], cz=centers[g][2];
+    pts.push({
+      x: cx + (Math.random()-0.5)*0.38,
+      y: cy + (Math.random()-0.5)*0.38,
+      z: cz + (Math.random()-0.5)*0.38,
+      c: colors[g], r: 1.0, alpha: 0.85
+    });
+  }
+}
+var mysteryPresets = [
+  {x:-0.25, y:-0.10, z:-0.05},   // sits inside Group A's cloud
+  {x:0.02,  y:0.05,  z:0.05},    // ambiguous, near the boundary of all three
+  {x:-0.15, y:-0.25, z:0.35}     // sits inside Group C's cloud
+];
+var mysteryPt = {x:mysteryPresets[0].x, y:mysteryPresets[0].y, z:mysteryPresets[0].z};
+var mysteryR = 1.8;
+var selectedMysteryIdx = 0;
+
+var demoRunning = false;
+var demoT = 0;
+var lastWinnerColor = null;
+var colorNames = {'#FF4713':'Group A', '#378ADD':'Group B', '#1D9E75':'Group C'};
+
+function updateDemoButtons() {
+  document.getElementById('start-btn').classList.toggle('active', demoRunning);
+  document.getElementById('stop-btn').classList.toggle('active', !demoRunning);
+}
+function startDemo() {
+  demoRunning = true;
+  updateDemoButtons();
+  var statusEl = document.getElementById('vote-status');
+  if (statusEl) { statusEl.dataset.frozen = ''; }
+}
+function stopDemo() {
+  demoRunning = false;
+  updateDemoButtons();
+  var statusEl = document.getElementById('vote-status');
+  if (statusEl) {
+    statusEl.dataset.frozen = '1';
+  }
+}
+var MYSTERY_T_RANGE = 16;
+
+function mysteryPathAt(t) {
+  return {
+    x: 0.02 + 0.42*Math.sin(t*0.7),
+    y: 0.02 + 0.32*Math.cos(t*0.55),
+    z: 0.05 + 0.38*Math.sin(t*0.4 + 1.1)
+  };
+}
+
+function scrubMystery(sliderVal) {
+  stopDemo();
+  demoT = (sliderVal / 1000) * MYSTERY_T_RANGE;
+  var p = mysteryPathAt(demoT);
+  mysteryPt.x = p.x; mysteryPt.y = p.y; mysteryPt.z = p.z;
+  for (var i=0; i<3; i++) {
+    document.getElementById('mbtn-'+i).classList.remove('active');
+  }
+}
+
+function selectMystery(idx) {
+  selectedMysteryIdx = idx;
+  stopDemo();
+  mysteryPt.x = mysteryPresets[idx].x;
+  mysteryPt.y = mysteryPresets[idx].y;
+  mysteryPt.z = mysteryPresets[idx].z;
+  document.getElementById('pos-sl').value = 0;
+  for (var i=0; i<3; i++) {
+    document.getElementById('mbtn-'+i).classList.toggle('active', i===idx);
+  }
+}
+
+var angle = 0.5;
+var tilt = 0.22;
+var zoomLevel = 1;
+var canvas = document.getElementById('c7');
+var isDragging = false;
+var lastPX = 0, lastPY = 0;
+var pinchStartDist = 0, pinchStartZoom = 1;
+
+function clampZoom(z) { return Math.max(0.4, Math.min(3, z)); }
+function zoomBy(factor) { zoomLevel = clampZoom(zoomLevel * factor); }
+function touchDist(touches) {
+  var dx = touches[0].clientX - touches[1].clientX;
+  var dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+function dragStart(x, y) {
+  isDragging = true;
+  lastPX = x; lastPY = y;
+  canvas.style.cursor = 'grabbing';
+}
+function dragMove(x, y) {
+  if (!isDragging) return;
+  var dx = x - lastPX, dy = y - lastPY;
+  angle += dx * 0.006;
+  tilt += dy * 0.006;
+  tilt = Math.max(-1.4, Math.min(1.4, tilt));
+  lastPX = x; lastPY = y;
+}
+function dragEnd() {
+  isDragging = false;
+  canvas.style.cursor = 'grab';
+}
+
+canvas.addEventListener('mousedown', function(e){ dragStart(e.clientX, e.clientY); });
+window.addEventListener('mousemove', function(e){ dragMove(e.clientX, e.clientY); });
+window.addEventListener('mouseup', dragEnd);
+canvas.addEventListener('wheel', function(e){
+  e.preventDefault();
+  zoomBy(e.deltaY > 0 ? 0.92 : 1.08);
+}, {passive:false});
+
+canvas.addEventListener('touchstart', function(e){
+  if (e.touches.length === 2) {
+    isDragging = false;
+    pinchStartDist = touchDist(e.touches);
+    pinchStartZoom = zoomLevel;
+  } else {
+    var t = e.touches[0];
+    dragStart(t.clientX, t.clientY);
+  }
+}, {passive:true});
+canvas.addEventListener('touchmove', function(e){
+  if (e.touches.length === 2) {
+    var d = touchDist(e.touches);
+    zoomLevel = clampZoom(pinchStartZoom * (d / pinchStartDist));
+  } else {
+    var t = e.touches[0];
+    dragMove(t.clientX, t.clientY);
+  }
+  e.preventDefault();
+}, {passive:false});
+canvas.addEventListener('touchend', dragEnd);
+
+function draw() {
+  var rect = canvas.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(rect.width*dpr)) {
+    canvas.width = Math.round(rect.width*dpr);
+    canvas.height = Math.round(rect.height*dpr);
+  }
+  var ctx = canvas.getContext('2d');
+  var W = rect.width, H = rect.height;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  var cosA = Math.cos(angle), sinA = Math.sin(angle);
+  var cosB = Math.cos(tilt), sinB = Math.sin(tilt);
+
+  function project3d(x, y, z) {
+    var x1 = x*cosA - z*sinA;
+    var z1 = x*sinA + z*cosA;
+    var y1 = y*cosB - z1*sinB;
+    var z2 = y*sinB + z1*cosB;
+    var scale = zoomLevel / (2.2 + z2);
+    return {
+      sx: W/2 + x1*scale*W*0.72,
+      sy: H/2 + y1*scale*H*0.88,
+      scale: scale, z: z2
+    };
+  }
+
+  // draw rotating 3D axes (x, y, z) behind the points
+  var axisLen = 0.62;
+  var axes = [
+    { vec:[axisLen,0,0], label:'x', color:'rgba(255,255,255,0.55)' },
+    { vec:[0,axisLen,0], label:'y', color:'rgba(255,255,255,0.55)' },
+    { vec:[0,0,axisLen], label:'z', color:'rgba(255,255,255,0.55)' }
+  ];
+  axes.forEach(function(ax) {
+    var tip = project3d(ax.vec[0], ax.vec[1], ax.vec[2]);
+    var neg = project3d(-ax.vec[0]*0.45, -ax.vec[1]*0.45, -ax.vec[2]*0.45);
+    ctx.strokeStyle = ax.color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(neg.sx, neg.sy);
+    ctx.lineTo(tip.sx, tip.sy);
+    ctx.stroke();
+
+    // simple arrowhead
+    var ang = Math.atan2(tip.sy-neg.sy, tip.sx-neg.sx);
+    ctx.beginPath();
+    ctx.moveTo(tip.sx, tip.sy);
+    ctx.lineTo(tip.sx - 7*Math.cos(ang-0.3), tip.sy - 7*Math.sin(ang-0.3));
+    ctx.lineTo(tip.sx - 7*Math.cos(ang+0.3), tip.sy - 7*Math.sin(ang+0.3));
+    ctx.closePath();
+    ctx.fillStyle = ax.color;
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ax.label, tip.sx + (tip.sx-neg.sx)*0.12, tip.sy + (tip.sy-neg.sy)*0.12 + 4);
+  });
+
+  // animate the mystery point along a path through the clusters when demo is running
+  if (demoRunning) {
+    demoT += 0.014;
+    var pathPos = mysteryPathAt(demoT);
+    mysteryPt.x = pathPos.x;
+    mysteryPt.y = pathPos.y;
+    mysteryPt.z = pathPos.z;
+    var posSl = document.getElementById('pos-sl');
+    posSl.value = Math.round(((demoT % MYSTERY_T_RANGE) / MYSTERY_T_RANGE) * 1000);
+  }
+
+  var k = parseInt(document.getElementById('k-sl').value, 10);
+
+  // find k nearest neighbors of the mystery point
+  var withDist = pts.map(function(p) {
+    var dx=p.x-mysteryPt.x, dy=p.y-mysteryPt.y, dz=p.z-mysteryPt.z;
+    return { p:p, d: Math.sqrt(dx*dx+dy*dy+dz*dz) };
+  }).sort(function(a,b){ return a.d-b.d; });
+  var neighbors = withDist.slice(0, k);
+
+  var votes = {};
+  neighbors.forEach(function(n) { votes[n.p.c] = (votes[n.p.c]||0) + 1; });
+  var winnerColor = null, winnerCount = -1;
+  Object.keys(votes).forEach(function(c) {
+    if (votes[c] > winnerCount) { winnerCount = votes[c]; winnerColor = c; }
+  });
+  lastWinnerColor = winnerColor;
+
+  var statusEl = document.getElementById('vote-status');
+  if (demoRunning || lastWinnerColor) {
+    var parts = Object.keys(votes).map(function(c) {
+      return votes[c] + ' ' + colorNames[c];
+    }).join(' · ');
+    var prefix = (!demoRunning && statusEl.dataset.frozen === '1')
+      ? '⏸ <strong>Stopped — mystery point frozen here.</strong> '
+      : '';
+    statusEl.innerHTML = prefix + 'K=' + k + ' nearest neighbors → ' + parts +
+      ' &nbsp;⟹&nbsp; predicted: <span class="winner">' + colorNames[winnerColor] + '</span>';
+  }
+
+  // draw connecting lines from the mystery point to its k nearest neighbors
+  var mysPr = project3d(mysteryPt.x, mysteryPt.y, mysteryPt.z);
+  neighbors.forEach(function(n) {
+    var npr = project3d(n.p.x, n.p.y, n.p.z);
+    ctx.beginPath();
+    ctx.moveTo(mysPr.sx, mysPr.sy);
+    ctx.lineTo(npr.sx, npr.sy);
+    ctx.strokeStyle = n.p.c;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+
+  var neighborSet = new Set(neighbors.map(function(n){ return n.p; }));
+  var projected = pts.map(function(p) {
+    var pr = project3d(p.x, p.y, p.z);
+    return {
+      sx: pr.sx, sy: pr.sy,
+      z: pr.z, c: p.c, r: p.r*pr.scale*20, alpha: p.alpha,
+      isNeighbor: neighborSet.has(p)
+    };
+  }).sort(function(a,b){ return a.z-b.z; });
+
+  projected.forEach(function(p) {
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, Math.max(0.7, p.r), 0, Math.PI*2);
+    ctx.fillStyle = p.c;
+    ctx.globalAlpha = Math.min(1, p.alpha * (0.5 + (p.z+0.8)*0.6));
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+    if (p.isNeighbor) {
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, Math.max(0.7, p.r) + 3, 0, Math.PI*2);
+      ctx.strokeStyle = p.c;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  // draw the mystery point on top, bordered with the predicted class color once known
+  var mysR = mysteryR * mysPr.scale * 20;
+  ctx.beginPath();
+  ctx.arc(mysPr.sx, mysPr.sy, Math.max(0.9, mysR), 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fill();
+  ctx.strokeStyle = lastWinnerColor || 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4,3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
